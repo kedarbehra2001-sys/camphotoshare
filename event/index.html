@@ -27,52 +27,132 @@ a{
  border-radius:10px;background:#2684ff;
  color:white;text-decoration:none;font-weight:bold
 }
+.expired-box{
+ margin:18px 0;padding:16px;background:#3b1d26;
+ border:1px solid #f43f5e;border-radius:10px;
+ color:#fda4af;font-size:14px;line-height:1.5
+}
 </style>
 </head>
 <body>
 <div class="card">
  <h1>CamPhotoShare</h1>
- <p>Your photo event is ready.</p>
+ <p id="subtitle">Checking event link...</p>
  <div class="event" id="eventName">Loading event...</div>
- <p id="status">Choose an option below.</p>
- <a id="openApp" href="#">Open CamPhotoShare</a>
- <a id="installApp"
+ <div id="expiredMsg" class="expired-box" style="display:none;"></div>
+ <p id="status">Please wait...</p>
+ <a id="openApp" href="#" style="display:none;">Open CamPhotoShare</a>
+ <a id="installApp" style="display:none;"
  href="https://play.google.com/store/apps/details?id=com.camvibe.camphotoshare">
  Install from Google Play
  </a>
 </div>
 
 <script>
-(function(){
- const params=new URLSearchParams(location.search);
- const eventId=params.get("eventId");
- const eventName=params.get("eventName")||"Your Event";
- const name=document.getElementById("eventName");
- const status=document.getElementById("status");
- const open=document.getElementById("openApp");
+(async function(){
+ const PROJECT_ID = "camphotoshare2001";
+ const params = new URLSearchParams(location.search);
+ const eventId = params.get("eventId");
+ const eventName = params.get("eventName") || "Your Event";
+
+ const subtitle = document.getElementById("subtitle");
+ const name = document.getElementById("eventName");
+ const status = document.getElementById("status");
+ const open = document.getElementById("openApp");
+ const install = document.getElementById("installApp");
+ const expiredMsg = document.getElementById("expiredMsg");
 
  if(!eventId){
-   name.textContent="Event not found";
-   status.textContent="This event link is invalid.";
-   open.style.display="none";
+   subtitle.textContent = "Invalid Link";
+   name.textContent = "Event not found";
+   status.textContent = "This event link is invalid.";
    return;
  }
 
- name.textContent=eventName;
+ name.textContent = eventName;
 
- const query="?eventId="+encodeURIComponent(eventId)+
-   "&eventName="+encodeURIComponent(eventName);
+ function showAppButtons() {
+   subtitle.textContent = "Your photo event is ready.";
+   status.textContent = "Choose an option below.";
+   open.style.display = "block";
+   install.style.display = "block";
 
- const playStore="https://play.google.com/store/apps/details?id=com.camvibe.camphotoshare";
+   const query = "?eventId=" + encodeURIComponent(eventId) +
+     "&eventName=" + encodeURIComponent(eventName);
+   const playStore = "https://play.google.com/store/apps/details?id=com.camvibe.camphotoshare";
+   const fallback = encodeURIComponent(playStore);
 
- const fallback=encodeURIComponent(playStore);
- open.href="intent://camphotoshare.in/event"+query+
-   "#Intent;scheme=https;package=com.camvibe.camphotoshare;"+
-   "S.browser_fallback_url="+fallback+";end";
+   open.href = "intent://camphotoshare.in/event" + query +
+     "#Intent;scheme=https;package=com.camvibe.camphotoshare;" +
+     "S.browser_fallback_url=" + fallback + ";end";
 
- open.addEventListener("click",function(){
-   status.textContent="Trying to open CamPhotoShare...";
- });
+   open.addEventListener("click", function(){
+     status.textContent = "Trying to open CamPhotoShare...";
+   });
+ }
+
+ try {
+   // 1. Check Master Switch
+   const switchRes = await fetch(
+     `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/app_config/billing`
+   );
+   const switchData = await switchRes.json();
+   const isBillingActive = switchData?.fields?.isSubscriptionActive?.booleanValue === true;
+
+   // Switch OFF hai toh pehle jaisa seedha app open buttons dikhao
+   if (!isBillingActive) {
+     showAppButtons();
+     return;
+   }
+
+   // 2. Event ka details Firestore se laayein
+   const eventRes = await fetch(
+     `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/events/${encodeURIComponent(eventId)}`
+   );
+   const eventDoc = await eventRes.json();
+   const fields = eventDoc?.fields || {};
+
+   const ownerUid = fields.userId?.stringValue || fields.ownerId?.stringValue || fields.photographerId?.stringValue;
+   let createdAtMs = Number(fields.createdAt?.integerValue || 0);
+   if (!createdAtMs && fields.createdAt?.timestampValue) {
+     createdAtMs = Date.parse(fields.createdAt.timestampValue);
+   }
+
+   // 3. Photographer ka Pro plan check karein
+   let isProActive = false;
+   if (ownerUid) {
+     const userRes = await fetch(
+       `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(ownerUid)}`
+     );
+     const userDoc = await userRes.json();
+     const plan = userDoc?.fields?.plan?.stringValue || "free";
+     const planExpiry = Number(userDoc?.fields?.planExpiry?.integerValue || 0);
+     if (plan === "pro" && Date.now() < planExpiry) {
+       isProActive = true;
+     }
+   }
+
+   // Pro user hai toh QR hamesha chalu rahega
+   if (isProActive) {
+     showAppButtons();
+     return;
+   }
+
+   // 4. Free user ke liye 10-day expiry check
+   const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
+   if (createdAtMs > 0 && Date.now() > createdAtMs + tenDaysMs) {
+     subtitle.textContent = "Gallery Link Expired";
+     expiredMsg.style.display = "block";
+     expiredMsg.innerHTML = "⚠️ <b>यह QR गैलरी एक्सपायर हो चुकी है।</b><br>इस इवेंट की फोटो देखने की 10 दिन की समय-सीमा समाप्त हो गई है। कृपया अपने फोटोग्राफर से संपर्क करें।";
+     status.textContent = "";
+     return;
+   }
+
+   showAppButtons();
+ } catch (e) {
+   // Network error par fallback me buttons dikha dein
+   showAppButtons();
+ }
 })();
 </script>
 </body>
