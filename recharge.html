@@ -3,153 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recharge & Plans — CamPhotoShare</title>
+  <title>CamPhotoShare Pro - Upgrade</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .container { max-width: 720px; margin: 0 auto; }
-    h1 { text-align: center; margin-bottom: 8px; }
-    p.sub { text-align: center; color: #94a3b8; margin-bottom: 24px; }
-    .input-box { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 24px; }
-    label { display: block; font-size: 14px; margin-bottom: 6px; color: #cbd5e1; }
-    input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; }
-    .price { font-size: 28px; font-weight: 700; margin: 10px 0; color: #38bdf8; }
-    ul { padding-left: 18px; color: #cbd5e1; font-size: 14px; line-height: 1.7; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; margin-top: 12px; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    #status { margin-top: 20px; padding: 14px; border-radius: 10px; display: none; font-size: 14px; }
-    .ok { background: #064e3b; color: #a7f3d0; display: block !important; }
-    .err { background: #7f1d1d; color: #fecaca; display: block !important; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; max-width: 420px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+    .badge { background: #22c55e20; color: #4ade80; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 10px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    .price { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 12px 0; }
+    .price span { font-size: 14px; color: #94a3b8; font-weight: 400; }
+    ul { padding-left: 18px; color: #cbd5e1; line-height: 1.8; font-size: 14px; }
+    button { width: 100%; padding: 14px; background: #38bdf8; color: #0f172a; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 16px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .notice { text-align: center; color: #94a3b8; font-size: 14px; line-height: 1.6; }
+    .uid-box { background: #0f172a; padding: 8px 12px; border-radius: 8px; font-size: 12px; color: #94a3b8; margin-top: 12px; word-break: break-all; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>CamPhotoShare Plans</h1>
-    <p class="sub">Enter your registered CamPhotoShare App Email to activate your plan</p>
-
-    <div class="input-box">
-      <label for="userEmail">Photographer App Email *</label>
-      <input type="email" id="userEmail" placeholder="example@gmail.com" required />
-    </div>
-
-    <div class="plans">
-      <div class="card">
-        <h3>Starter Pro (1 Year)</h3>
-        <div class="price">₹199 <small style="font-size:14px;color:#94a3b8">/ year</small></div>
-        <ul>
-          <li>5 QR Events / month (4-month validity)</li>
-          <li>Unlimited Album Selection Events</li>
-          <li>Unlimited Photo Uploads</li>
-        </ul>
-        <button onclick="startPayment(100, 'Starter Pro 1 Year', this)">Pay ₹1</button>
-      </div>
-
-      <div class="card">
-        <h3>Studio Pro (1 Year)</h3>
-        <div class="price">₹499 <small style="font-size:14px;color:#94a3b8">/ year</small></div>
-        <ul>
-          <li>Unlimited QR Events (No expiry)</li>
-          <li>Unlimited Album Selection Events</li>
-          <li>Priority Gallery Delivery</li>
-        </ul>
-        <button onclick="startPayment(49900, 'Studio Pro 1 Year', this)">Pay ₹499</button>
-      </div>
-    </div>
-
-    <div id="status"></div>
+  <div class="card" id="app">
+    <div class="notice">Checking account status...</div>
   </div>
 
   <script>
-    // Apne Cloudflare Worker ka URL yahan dalein
-    const API_BASE = "https://camphotoshare-payments.camphotoshare-official.workers.dev";
+    const PROJECT_ID = "camphotoshare2001";
+    const WORKER_URL = "https://camphotoshare-payments.kedarbehra2001.workers.dev"; // अपना असली Worker URL डालें
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid");
+    const email = params.get("email") || "";
+    const appDiv = document.getElementById("app");
 
-    function showStatus(msg, isError = false) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.className = isError ? "err" : "ok";
+    async function init() {
+      try {
+        // 1. Check Master Switch from Firestore REST API (No extra SDK needed)
+        const switchRes = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/app_config/billing`
+        );
+        const switchData = await switchRes.json();
+        const isActive = switchData?.fields?.isSubscriptionActive?.booleanValue === true;
+
+        if (!isActive) {
+          appDiv.innerHTML = `
+            <span class="badge">Early Access</span>
+            <h2>CamPhotoShare is 100% Free!</h2>
+            <p class="notice">All QR sharing, album selection, and billing features are currently unlocked free for all photographers.</p>
+          `;
+          return;
+        }
+
+        if (!uid) {
+          appDiv.innerHTML = `
+            <h2>Open from App</h2>
+            <p class="notice">Please open the CamPhotoShare Android app and tap <b>Profile → Upgrade to Pro</b> to activate your account.</p>
+          `;
+          return;
+        }
+
+        appDiv.innerHTML = `
+          <span class="badge">CamPhotoShare Pro</span>
+          <h2>Unlock Unlimited Studio Power</h2>
+          <div class="price">₹199 <span>/ year</span></div>
+          <ul>
+            <li>Unlimited QR Event Galleries (1 Year Validity)</li>
+            <li>Unlimited Album Photo Selection Events</li>
+            <li>Cloud Save & Balance Tracking for Invoices</li>
+            <li>Custom Studio Logo & UPI QR on PDFs</li>
+          </ul>
+          <div class="uid-box">Verified Account ID: <b>${uid}</b></div>
+          <button id="payBtn" onclick="startPayment()">Upgrade Now - ₹199</button>
+        `;
+      } catch (e) {
+        appDiv.innerHTML = `<p class="notice">Unable to load page. Please try again later.</p>`;
+      }
     }
 
-    async function startPayment(amountInPaise, planName, btn) {
-      const email = document.getElementById("userEmail").value.trim();
-      if (!email || !email.includes("@")) {
-        showStatus("Please enter a valid registered email address first.", true);
-        return;
-      }
-
-      const originalText = btn.textContent;
+    async function startPayment() {
+      const btn = document.getElementById("payBtn");
       btn.disabled = true;
-      btn.textContent = "Creating Order...";
-      document.getElementById("status").style.display = "none";
+      btn.innerText = "Creating Order...";
 
       try {
-        // Step 1: Backend se Order banayein
-        const orderRes = await fetch(`${API_BASE}/api/create-order`, {
+        const orderRes = await fetch(`${WORKER_URL}/api/create-order`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            amount: amountInPaise,
+            amount: 19900, // ₹199 in paise
             currency: "INR",
-            receipt: `cps_${Date.now()}`,
-            notes: { email, plan: planName },
-          }),
+            receipt: `pro_${uid.slice(0, 12)}_${Date.now()}`,
+            notes: { uid, plan: "pro_yearly" }
+          })
         });
+        const order = await orderRes.json();
+        if (!order.order_id) throw new Error(order.error || "Order creation failed");
 
-        const orderData = await orderRes.json();
-        if (!orderRes.ok) {
-          throw new Error(orderData.error || "Failed to create payment order.");
-        }
-
-        // Step 2: Razorpay Checkout Modal kholein
-        const options = {
-          key: orderData.key_id,
-          amount: orderData.amount,
-          currency: orderData.currency,
+        const rzp = new Razorpay({
+          key: order.key_id,
+          amount: order.amount,
+          currency: order.currency,
           name: "CamPhotoShare",
-          description: planName,
-          order_id: orderData.order_id,
+          description: "Pro Plan (1 Year)",
+          order_id: order.order_id,
           prefill: { email },
-          theme: { color: "#2563eb" },
-          modal: {
-            ondismiss: function () {
-              showStatus("Payment cancelled by user.", true);
-            },
-          },
           handler: async function (response) {
-            showStatus("Verifying payment signature...");
-            // Step 3: Backend par signature verify karein
-            const verifyRes = await fetch(`${API_BASE}/api/verify-payment`, {
+            btn.innerText = "Activating Pro...";
+            const verifyRes = await fetch(`${WORKER_URL}/api/verify-payment`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-              }),
+                uid
+              })
             });
-
-            const verifyData = await verifyRes.json();
-            if (verifyRes.ok && verifyData.verified) {
-              showStatus(`Payment Verified! Payment ID: ${verifyData.payment_id}`);
+            const result = await verifyRes.json();
+            if (result.verified) {
+              appDiv.innerHTML = `
+                <span class="badge">Payment Successful</span>
+                <h2>Welcome to Pro! 🎉</h2>
+                <p class="notice">Your CamPhotoShare Pro plan is now active for 1 year. Please reopen the app to refresh your status.</p>
+              `;
             } else {
-              showStatus(verifyData.error || "Payment verification failed!", true);
+              alert("Verification failed: " + (result.error || "Contact support"));
             }
-          },
-        };
-
-        const rzp = new Razorpay(options);
-        rzp.on("payment.failed", function (resp) {
-          showStatus(`Payment Failed: ${resp.error.description}`, true);
+          }
         });
         rzp.open();
       } catch (err) {
-        showStatus(err.message || "Something went wrong.", true);
+        alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = originalText;
+        btn.innerText = "Upgrade Now - ₹199";
       }
     }
+
+    init();
   </script>
 </body>
 </html>
