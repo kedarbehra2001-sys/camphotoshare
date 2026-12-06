@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CamPhotoShare - Privacy Policy</title>
+    <title>CamPhotoShare - Privacy Policy | Camvibe Solutions</title>
     <meta name="google-site-verification" content="Ay063E0DvRpTSMwAFjc1hKTLEX_jYYu636C61GT44NA" />
+    <link rel="icon" type="image/png" href="/logo.png">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
@@ -17,10 +22,11 @@
 
         .container {
             max-width: 850px;
-            margin: auto;
+            margin: 30px auto;
             background: #ffffff;
-            padding: 30px;
-            box-sizing: border-box;
+            padding: 36px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
         }
 
         h1 {
@@ -52,9 +58,24 @@
         }
 
         .contact {
-            background: #f5f5f5;
-            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
             border-radius: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        footer a {
+            color: #2563eb;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -63,228 +84,129 @@
 
 <div class="container">
 
-    <h1>Privacy &amp; Security</h1>
+    <h1>Privacy & Security Policy</h1>
 
     <p class="date">
-        Effective Date: September 28, 2026
+        Effective Date: September 28, 2026 | Last Updated: December 2026
     </p>
 
     <p>
-        CamPhotoShare respects your privacy and is designed to help photographers
-        securely manage events, upload photos to their connected Google Drive
-        account, and share selected event content with clients through QR codes
-        and shared links.
+        <strong>CamPhotoShare</strong> (owned and operated by <strong>Camvibe Solutions</strong>, Proprietor: Kedarnath Yadav, Udyam Reg. No.: UDYAM-CG-07-0019236) respects your privacy. This policy explains how we collect, use, encrypt, and protect information when you use the CamPhotoShare Android app, Windows desktop software, and website (<a href="https://camphotoshare.in">camphotoshare.in</a>).
     </p>
 
     <h2>Information We Collect</h2>
 
     <p>
-        CamPhotoShare may collect and process information required to provide
-        its services, including your name, mobile number, email address,
-        account information, event information, photo-related metadata,
-        selected photo information, and support request information.
+        CamPhotoShare may collect and process information required to provide its services, including your studio/photographer name, mobile number, email address, studio logo, UPI ID (for generating client invoice QR codes), event details, photo metadata, client photo selections, client billing/quotation records, and support request details.
     </p>
 
-    <h2>Authentication &amp; Password Security</h2>
+    <h2>Authentication & Password Security</h2>
 
     <p>
-        Photographer accounts use Firebase Authentication for secure sign-in
-        and account authentication. Your account password is handled by
-        Firebase Authentication and is not stored as a password in
-        CamPhotoShare Cloud Firestore.
+        Photographer accounts use Firebase Authentication for secure sign-in and account authentication. Your account password is handled directly by Firebase Authentication and is never stored in plain text in Cloud Firestore.
     </p>
 
-    <h2>Account Information</h2>
+    <h2>Client Billing & Quotations Data</h2>
 
     <p>
-        Your name, mobile number, email address, and account-related information
-        may be used for authentication, account management, providing app
-        functionality, and communicating with you regarding your account or
-        support requests.
+        When you use the Client Billing & Quotations feature, invoice details (such as client name, phone number, event package items, and payment amounts) are stored in your private account subcollection so you can access and generate PDF invoices across sessions. Sensitive profile and billing fields are protected using application-level encryption alongside strict database access rules.
     </p>
 
-    <h2>Event &amp; Photo Data</h2>
+    <h2>Payment Gateway & Subscription Processing</h2>
 
     <p>
-        CamPhotoShare stores information needed to manage events, including
-        event name, event category, event ownership information, Google Drive
-        folder information, creation details, and photo-related information.
-        This information helps photographers manage their events and provide
-        client photo-selection functionality.
+        For optional prepaid subscription plans, online payments are processed securely through <strong>Razorpay</strong>. During checkout, necessary billing contact details (name, email, phone number, and plan order ID) are shared with Razorpay to complete the transaction. CamPhotoShare does not store your credit/debit card numbers, net-banking passwords, or UPI PINs on its servers.
     </p>
 
-    <h2>Google Drive Storage</h2>
+    <h2>Event & Photo Data</h2>
 
     <p>
-        Photos and videos uploaded through CamPhotoShare are stored in the
-        Google Drive account connected by the photographer. CamPhotoShare does
-        not use its own servers as permanent storage for the photographer's
-        original photo and video files.
+        CamPhotoShare stores lightweight event metadata (event name, category, owner ID, Google Drive folder ID, and thumbnail manifest links) to help photographers manage events and provide client photo-selection functionality.
     </p>
 
-    <h2>Google Drive Access</h2>
+    <h2>Google Drive Storage & Access</h2>
 
     <p>
-        Google Drive access is used to create and manage event folders and to
-        upload and manage files associated with the photographer's CamPhotoShare
-        events. CamPhotoShare does not use the connected Google Drive account
-        for unrelated purposes.
+        Original high-resolution photos and videos uploaded through CamPhotoShare are stored in the Google Drive account connected by the photographer. Google Drive access is used strictly to create event folders and upload/manage files associated with your CamPhotoShare events.
     </p>
 
-    <h2>QR Codes &amp; Shared Event Links</h2>
+    <h2>QR Codes & Shared Event Links</h2>
 
     <p>
-        Photographers can intentionally share an event using a QR code or
-        shared event link. A person who receives and accesses the shared QR
-        code or link may be able to view the photos available in that shared
-        event. Shared access does not provide the client with the photographer's
-        account credentials or private login information.
-    </p>
-    <h2>Client Photo Selection</h2>
-
-    <p>
-        When photo-selection functionality is enabled for a shared event,
-        clients may select photos through the shared QR code or event link.
-        Information about selected photos may be stored in Cloud Firestore so
-        that the photographer can view and manage the client's selections
-        through the photographer account.
+        Photographers can share an event using a QR code or web gallery link. Anyone with the shared event link can view the shared gallery, while album photo selection is additionally protected by a 4-digit private selection PIN.
     </p>
 
     <h2>Data Security</h2>
 
     <p>
-        CamPhotoShare uses Firebase and Google services to process and store
-        information required for app functionality. Data transmitted between
-        the app and supported services is protected using secure network
-        communication. We take reasonable measures to protect account and app
-        data, but no online service can guarantee absolute security.
+        CamPhotoShare uses Firebase, Cloudflare R2, and Google services to process and store information required for app functionality. All data transmitted between the app and servers is encrypted in transit via HTTPS/TLS, and sensitive studio profile and billing records are encrypted at the application layer.
     </p>
 
     <h2>App Permissions</h2>
 
     <p>
-        CamPhotoShare may request the following Android permissions according
-        to the features being used:
+        CamPhotoShare may request the following Android permissions according to the features being used:
     </p>
 
     <ul>
-        <li>
-            <strong>Camera:</strong> Used for scanning QR codes.
-        </li>
-
-        <li>
-            <strong>Internet:</strong> Required for Firebase services, account
-            authentication, Google Drive communication, event data, photo
-            uploads, downloads, and shared event functionality.
-        </li>
-
-        <li>
-            <strong>Notifications:</strong> Used to provide upload and related
-            activity notifications where supported by the device and Android
-            version.
-        </li>
-
-        <li>
-            <strong>Foreground Service:</strong> Used for ongoing upload-related
-            operations that need to continue while the app is not actively
-            visible.
-        </li>
-
-        <li>
-            <strong>Foreground Service Data Sync:</strong> Used for ongoing
-            photo/data synchronization and upload operations.
-        </li>
+        <li><strong>Camera:</strong> Used for scanning event QR codes.</li>
+        <li><strong>Internet:</strong> Required for Firebase authentication, Google Drive sync, event data, photo uploads, and billing backup.</li>
+        <li><strong>Notifications:</strong> Used to display upload progress and completion alerts.</li>
+        <li><strong>Foreground Service & Data Sync:</strong> Used to ensure uninterrupted photo uploads in the background.</li>
     </ul>
-
-    <h2>Account Responsibility</h2>
-
-    <p>
-        Keep your login credentials secure and do not share your account
-        password with others. Photographers are responsible for deciding
-        which events they intentionally share through QR codes or shared links.
-    </p>
-
-    <h2>Support &amp; Reporting</h2>
-
-    <p>
-        If you submit a support request, CamPhotoShare may store information
-        such as your name, mobile number, email address, problem category,
-        problem description, ticket ID, ticket status, administrator reply,
-        and request date. This information is used to provide customer support
-        and manage your reported issue.
-    </p>
 
     <h2>Third-Party Services</h2>
 
     <p>
-        CamPhotoShare uses third-party services including Firebase
-        Authentication, Cloud Firestore, and Google services such as
-        Google Sign-In and Google Drive APIs to provide authentication,
-        data storage, account functionality, event management, and file
-        storage. These services may process information according to their
-        respective privacy policies and terms.
+        CamPhotoShare integrates trusted third-party providers including Firebase Authentication, Cloud Firestore, Google Sign-In, Google Drive APIs, Cloudflare R2, and Razorpay. Each provider processes data in accordance with its respective privacy policy and security standards.
     </p>
 
-    <h2>Account Deletion</h2>
+    <h2>Account Deletion & Data Retention</h2>
 
     <p>
-        You can request deletion of your CamPhotoShare account from the
-        account settings available in the app. When account deletion is
-        successfully completed, the Firebase Authentication account and
-        associated CamPhotoShare data, including applicable user, event,
-        photo-selection, and support-ticket data, are deleted. Local
-        account/session information is also cleared.
-    </p>
-
-    <p>
-        Account deletion does not delete photos, videos, folders, or other
-        files stored in the photographer's Google Drive account. Google Drive
-        content remains under the control of the Google Drive account owner.
-    </p>
-
-    <h2>Data Retention</h2>
-
-    <p>
-      CamPhotoShare retains information only for as long as it is needed
-        to provide app functionality, maintain accounts, manage events,
-        provide support, or meet applicable operational and legal requirements.
-        When an account is deleted, associated CamPhotoShare data is deleted
-        as described in the Account Deletion section.
+        You can request deletion of your CamPhotoShare account from the app settings or via our <a href="account-deletion.html">Account Deletion</a> page. Upon account deletion, your Firebase Authentication account, profile, events, billing records, and selection data are permanently removed. Original files stored inside your personal Google Drive remain untouched under your control.
     </p>
 
     <h2>Children's Privacy</h2>
 
     <p>
-        CamPhotoShare is intended for photographers and users who can legally
-        use the service. The app is not specifically directed toward children.
-        We do not knowingly seek to collect personal information from children
-        who are not permitted to use the service under applicable laws.
+        CamPhotoShare is intended for professional photographers and business users aged 18 and above. We do not knowingly collect personal information from children.
     </p>
 
-    <h2>Privacy Concerns</h2>
+    <h2>Privacy Concerns & Grievance Contact</h2>
 
     <div class="contact">
         <p>
-            If you have any privacy or security concerns, you can contact us
-            through the Support section available within the app or by email:
+            If you have any privacy, data protection, or security questions, please contact us:
         </p>
-
         <p>
-            <strong>support@camphotoshare.in</strong>
+            <strong>Camvibe Solutions</strong> (Proprietor: Kedarnath Yadav)<br>
+            Udyam Reg. No.: UDYAM-CG-07-0019236<br>
+            H No 25, Chitakwain, Main Road Jashpur, Block Kunkuri,<br>
+            Dist. Jashpur, Chhattisgarh — 496334, India<br>
+            <strong>Phone:</strong> <a href="tel:+916263695286">+91 62636 95286</a><br>
+            <strong>Email:</strong> <a href="mailto:support@camphotoshare.in">support@camphotoshare.in</a>
         </p>
     </div>
 
     <h2>Policy Updates</h2>
 
     <p>
-        This Privacy &amp; Security Policy may be updated periodically to
-        reflect changes in CamPhotoShare, improve security, add or modify
-        functionality, or comply with applicable requirements. The updated
-        policy will be made available through the app or the applicable public
-        Privacy Policy page.
+        This Privacy Policy may be updated periodically to reflect new features or regulatory requirements. Updated versions will be published on this page.
     </p>
 
 </div>
+
+<footer>
+    <p>
+        <a href="/">Home</a> |
+        <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="terms-and-conditions.html">Terms & Conditions</a> |
+        <a href="refund-policy.html">Refund Policy</a> |
+        <a href="account-deletion.html">Account Deletion</a>
+    </p>
+    <p>© 2026 Camvibe Solutions. All rights reserved.</p>
+</footer>
 
 </body>
 </html>
