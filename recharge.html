@@ -26,7 +26,7 @@
 
   <script>
     const PROJECT_ID = "camphotoshare2001";
-    const WORKER_URL = "https://camphotoshare-payments.kedarbehra2001.workers.dev"; // अपना असली Worker URL डालें
+    const WORKER_URL = "https://camphotoshare-payments.camphotoshare-official.workers.dev";
     const params = new URLSearchParams(window.location.search);
     const uid = params.get("uid");
     const email = params.get("email") || "";
@@ -34,7 +34,7 @@
 
     async function init() {
       try {
-        // 1. Check Master Switch from Firestore REST API (No extra SDK needed)
+        // 1. Check Master Switch from Firestore REST API
         const switchRes = await fetch(
           `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/app_config/billing`
         );
@@ -68,9 +68,10 @@
             <li>Cloud Save & Balance Tracking for Invoices</li>
             <li>Custom Studio Logo & UPI QR on PDFs</li>
           </ul>
-          <div class="uid-box">Verified Account ID: <b>${uid}</b></div>
+          <div class="uid-box">Verified Account ID: <b id="uidDisplay"></b></div>
           <button id="payBtn" onclick="startPayment()">Upgrade Now - ₹199</button>
         `;
+        document.getElementById("uidDisplay").textContent = uid;
       } catch (e) {
         appDiv.innerHTML = `<p class="notice">Unable to load page. Please try again later.</p>`;
       }
