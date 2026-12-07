@@ -16,7 +16,10 @@
     button { width: 100%; padding: 14px; background: #38bdf8; color: #0f172a; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 16px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .notice { text-align: center; color: #94a3b8; font-size: 14px; line-height: 1.6; }
-    .uid-box { background: #0f172a; padding: 8px 12px; border-radius: 8px; font-size: 12px; color: #94a3b8; margin-top: 12px; word-break: break-all; }
+    .account-box { background: #0f172a; border: 1px solid #334155; padding: 12px 14px; border-radius: 10px; margin-top: 14px; }
+    .account-label { font-size: 11px; color: #4ade80; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .account-name { font-size: 15px; color: #f8fafc; font-weight: 700; margin-top: 3px; }
+    .account-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .sub-note { text-align: center; font-size: 12px; color: #64748b; margin-top: 10px; }
   </style>
 </head>
@@ -30,7 +33,7 @@
     const WORKER_URL = "https://camphotoshare-payments.camphotoshare-official.workers.dev";
     const params = new URLSearchParams(window.location.search);
     const uid = (params.get("uid") || "").trim();
-    const email = (params.get("email") || "").trim();
+    let userEmail = (params.get("email") || "").trim();
     const appDiv = document.getElementById("app");
 
     async function init() {
@@ -59,6 +62,34 @@
           return;
         }
 
+        // 2. Fetch Photographer Name & Contact from Firestore users/{uid}
+        let displayName = "Photographer Account";
+        let subDetail = "";
+
+        try {
+          const userRes = await fetch(
+            `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}`
+          );
+          if (userRes.ok) {
+            const userData = await userRes.json();
+            const f = userData.fields || {};
+            const pName = f.photographerName?.stringValue || f.name?.stringValue || "";
+            const dbEmail = f.email?.stringValue || "";
+            const dbMobile = f.mobile?.stringValue || "";
+
+            if (pName) displayName = pName;
+            if (!userEmail && dbEmail) userEmail = dbEmail;
+
+            subDetail = [dbMobile, userEmail].filter(Boolean).join(" • ");
+          }
+        } catch (_) {
+          // Fallback if profile fields are empty
+        }
+
+        if (!subDetail) {
+          subDetail = userEmail || "Verified CamPhotoShare Account";
+        }
+
         appDiv.innerHTML = `
           <span class="badge">CamPhotoShare Pro</span>
           <h2>Unlock Unlimited Studio Power</h2>
@@ -69,11 +100,16 @@
             <li>Cloud Save & Balance Tracking for Invoices</li>
             <li>Custom Studio Logo, UPI QR & Clean PDFs</li>
           </ul>
-          <div class="uid-box">Verified Account ID: <b id="uidDisplay"></b></div>
+          <div class="account-box">
+            <div class="account-label">✓ Upgrading Account</div>
+            <div class="account-name" id="nameDisplay"></div>
+            <div class="account-sub" id="subDisplay"></div>
+          </div>
           <button id="payBtn" onclick="startPayment()">Upgrade Now - ₹199</button>
           <div class="sub-note">One-time prepaid payment • Instant activation</div>
         `;
-        document.getElementById("uidDisplay").textContent = uid;
+        document.getElementById("nameDisplay").textContent = displayName;
+        document.getElementById("subDisplay").textContent = subDetail;
       } catch (e) {
         appDiv.innerHTML = `<p class="notice">Unable to load page. Please check internet and try again.</p>`;
       }
@@ -97,7 +133,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            amount: 19900, // ₹199 in paise
+            amount: 19900,
             currency: "INR",
             receipt: `pro_${uid.slice(0, 12)}_${Date.now()}`,
             notes: { uid, plan: "pro_yearly" }
@@ -115,7 +151,7 @@
           name: "CamPhotoShare",
           description: "Pro Plan (1 Year - Prepaid)",
           order_id: order.order_id,
-          prefill: { email },
+          prefill: { email: userEmail },
           modal: {
             ondismiss: function () {
               resetPayButton();
@@ -140,7 +176,10 @@
                   <span class="badge">Payment Successful</span>
                   <h2>Welcome to Pro! 🎉</h2>
                   <p class="notice">Your CamPhotoShare Pro plan is now active for 1 year. Please return to the app to enjoy all Pro features.</p>
-                  <div class="uid-box">Payment ID: <b>${response.razorpay_payment_id}</b></div>
+                  <div class="account-box">
+                    <div class="account-label">Transaction Reference</div>
+                    <div class="account-sub" style="color:#f8fafc;margin-top:4px;">Payment ID: <b>${response.razorpay_payment_id}</b></div>
+                  </div>
                 `;
               } else {
                 resetPayButton();
