@@ -7,27 +7,50 @@
       "@type": "SoftwareApplication",
       "@id": "https://camphotoshare.in/#software",
       "name": "CamPhotoShare",
-      "operatingSystem": "Android, Windows, Web",
+      "url": "https://camphotoshare.in/",
+      "operatingSystem": "Android, Windows 10, Windows 11, Web",
       "applicationCategory": "PhotographyApplication, BusinessApplication",
+      "description": "Smart event photo sharing, album selection, and client billing software for wedding photographers. Share galleries via QR codes and auto-copy shortlisted photos on Windows.",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.camvibe.camphotoshare",
       "offers": {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "INR"
       },
-      "downloadUrl": "https://play.google.com/store/apps/details?id=com.camvibe.camphotoshare",
-      "description": "Smart event photo sharing and album selection software for wedding photographers. Share galleries via QR codes and auto-filter shortlisted photos on Windows.",
       "publisher": {
         "@type": "Organization",
-        "name": "CamPhotoShare",
+        "name": "Camvibe Solutions",
         "url": "https://camphotoshare.in"
       }
     },
     {
       "@type": "WebSite",
       "@id": "https://camphotoshare.in/#website",
-      "url": "https://camphotoshare.in",
+      "url": "https://camphotoshare.in/",
       "name": "CamPhotoShare",
       "description": "Event QR Photo Sharing and Fast Album Selection for Photographers"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://camphotoshare.in/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does client photo selection work in CamPhotoShare?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Photographers share an online link or QR code with clients. Clients tap favorite on photos from their phone, and the desktop software automatically shortlists and copies selected files from the hard disk in 1 click."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is CamPhotoShare free for photographers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, CamPhotoShare provides a free plan for Windows desktop and Android app, along with optional prepaid validity plans for high-volume studios."
+          }
+        }
+      ]
     }
   ]
 }
